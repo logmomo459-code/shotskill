@@ -61,10 +61,19 @@ const DIMS=[["首帧锁定",20],["人物/产品一致性",15],["动作自然度"
 $("dims").innerHTML=DIMS.map((d,i)=>'<div><label>'+d[0]+'（权重 '+d[1]+'）</label><input type="number" id="dim'+i+'" min="0" max="10" step="0.5" value="8"></div>').join("");
 async function post(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
 async function gen(){
-  const d={};["product","category","selling","audience","style","model","ratio","locks"].forEach(k=>d[k]=$(k).value);
-  d.duration=Number($("duration").value);
-  const r=await post("/api/generate",d);
-  $("brief").textContent=r.brief;$("prompts").textContent=r.prompts;$("qc").textContent=r.qc;
+  const btn=$("gen");btn.disabled=true;btn.textContent="生成中…";
+  $("brief").textContent="生成中…";$("prompts").textContent="生成中…";$("qc").textContent="生成中…";
+  try{
+    const d={};["product","category","selling","audience","style","model","ratio","locks"].forEach(k=>d[k]=$(k).value);
+    d.duration=Number($("duration").value);
+    const r=await post("/api/generate",d);
+    $("brief").textContent=r.brief;$("prompts").textContent=r.prompts;$("qc").textContent=r.qc;
+    btn.textContent="已生成 ✓ 再改再点";
+    document.querySelector(".out").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){
+    $("brief").textContent="生成失败，服务可能在唤醒，等 30 秒再点一次。";
+    btn.textContent="生成 Skill 方案";
+  }finally{btn.disabled=false;}
 }
 $("gen").onclick=gen;
 let runs=JSON.parse(localStorage.getItem("shotskill-runs")||"[]");
