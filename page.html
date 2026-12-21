@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShotSkill · AI 视频 Skill 工坊</title>
+<style>
+:root{--bg:#0c0d10;--panel:#14161b;--panel2:#1a1d24;--line:#262a33;--text:#eceef2;--muted:#9aa3b2;--accent:#d8b98a}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6}
+header{padding:40px 24px 24px;max-width:1240px;margin:auto}.kicker{color:var(--accent);letter-spacing:.25em;font-size:12px}
+h1{font-size:clamp(28px,4vw,44px);margin:8px 0}header p{color:var(--muted);max-width:760px}
+main{max-width:1240px;margin:auto;padding:0 24px 64px;display:grid;grid-template-columns:380px 1fr;gap:20px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.panel h2{font-size:16px;margin-bottom:12px}
+.panel h2 span{color:var(--accent);margin-right:8px}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font-size:14px;font-family:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{background:var(--accent);color:#171410;border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%;margin-top:16px}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500;padding:8px 12px;font-size:13px;width:auto;margin:0}
+.out{display:flex;flex-direction:column;gap:20px}.head{display:flex;justify-content:space-between;align-items:center}
+pre{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:13.5px;line-height:1.75;font-family:inherit}
+.hint{color:var(--muted);font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}th{color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+</style></head><body>
+<header><div class="kicker">SHOTSKILL · AI VIDEO SKILL WORKBENCH</div>
+<h1>一句话需求，拆成可执行的视频 Skill</h1>
+<p>输入产品与卖点，产出需求拆解、分镜、首帧与逐镜头提示词、模型选型与验收清单；用评测台记录多模型对照结果，导出提示词包与 SKILL.md。</p></header>
+<main>
+<section class="panel"><h2><span>01</span>输入需求</h2>
+<label>产品名称</label><input id="product" value="SANTAL 33 木质香水">
+<label>品类</label><select id="category"><option>香水 / 美妆</option><option>腕表 / 珠宝</option><option>数码产品</option><option>食品饮料</option><option>服饰时尚</option><option>家居生活</option></select>
+<label>核心卖点</label><textarea id="selling">烟熏胡桃木与皮革的气息，克制高级，留香一整天</textarea>
+<label>目标人群</label><input id="audience" value="25-35 岁追求质感的都市人群">
+<div class="row"><div><label>风格</label><select id="style"><option value="luxury">高级克制</option><option value="energy">活力种草</option><option value="cinema">电影叙事</option></select></div>
+<div><label>目标模型</label><select id="model"><option value="jimeng">即梦 Seedance</option><option value="kling">可灵 Kling</option><option value="runway">Runway</option><option value="veo">Veo</option><option value="doubao">豆包</option></select></div></div>
+<div class="row"><div><label>时长（秒）</label><input id="duration" type="number" value="10" min="5" max="30"></div>
+<div><label>画幅</label><select id="ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>3:4</option></select></div></div>
+<label>必须锁定的元素</label><input id="locks" value="人物长相, 服装, 瓶身外观, 瓶身文字, 肤色不发红">
+<button id="gen">生成 Skill 方案</button>
+<p class="hint" style="margin-top:10px">本工具负责提示词工程与工作流，不假装生成视频。真实生成走 api_adapter.py 或把提示词包带到即梦执行。</p></section>
+<div class="out">
+<section class="panel"><div class="head"><h2><span>02</span>需求拆解 + 分镜表</h2><button class="ghost" data-c="brief">复制</button></div><pre id="brief">生成中…</pre></section>
+<section class="panel"><div class="head"><h2><span>03</span>首帧 + 逐镜头提示词包</h2><button class="ghost" data-c="prompts">复制</button></div><pre id="prompts">-</pre>
+<div class="actions"><button class="ghost" id="dlPack">下载提示词包 .md</button><button class="ghost" id="dlSkill">下载 SKILL.md</button></div></section>
+<section class="panel"><div class="head"><h2><span>04</span>模型选型 + 验收清单</h2><button class="ghost" data-c="qc">复制</button></div><pre id="qc">-</pre></section>
+<section class="panel"><h2><span>05</span>多模型对照评测台</h2>
+<p class="hint">同一首帧、同一简报，只变模型。每项 0-10 分，权重自动算总分（满分 100），记录存浏览器本地。</p>
+<div class="row"><div><label>模型 / 工具</label><input id="evalModel" placeholder="如：即梦 Seedance"></div>
+<div><label>备注（成本 / 耗时 / 成功率）</label><input id="evalNote" placeholder="如：1 次成功，约 3 分钟"></div></div>
+<div id="dims" class="row"></div><button id="addRun">记录本次评测</button>
+<table><thead><tr><th>模型</th><th>总分</th><th>备注</th><th></th></tr></thead><tbody id="runs"></tbody></table>
+<div class="actions"><button class="ghost" id="dlEval">导出评测报告 .md</button><button class="ghost" id="clearEval">清空</button></div></section>
+<section class="panel"><h2><span>06</span>生成问题诊断</h2>
+<label>症状</label><select id="symptom">
+<option value="scale">产品比例不对（瓶子太大、手握不住）</option><option value="face">人物换脸 / 服装漂移</option>
+<option value="text">瓶身文字乱码 / 闪烁</option><option value="motion">动作僵硬 / 运镜不听指令</option>
+<option value="color">肤色发红 / 色调偏橙</option><option value="fail">生成失败 / 额度不足</option></select>
+<pre id="diag" style="margin-top:12px"></pre></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const DIMS=[["首帧锁定",20],["人物/产品一致性",15],["动作自然度",15],["运镜执行",10],["文字稳定性",10],["声音表现",10],["速度与成本",10],["一次成功率",10]];
+$("dims").innerHTML=DIMS.map((d,i)=>'<div><label>'+d[0]+'（权重 '+d[1]+'）</label><input type="number" id="dim'+i+'" min="0" max="10" step="0.5" value="8"></div>').join("");
+async function post(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
+async function gen(){
+  const d={};["product","category","selling","audience","style","model","ratio","locks"].forEach(k=>d[k]=$(k).value);
+  d.duration=Number($("duration").value);
+  const r=await post("/api/generate",d);
+  $("brief").textContent=r.brief;$("prompts").textContent=r.prompts;$("qc").textContent=r.qc;
+}
+$("gen").onclick=gen;
+let runs=JSON.parse(localStorage.getItem("shotskill-runs")||"[]");
+function render(){
+  $("runs").innerHTML=runs.map((r,i)=>"<tr><td>"+r.model+"</td><td><strong>"+r.total+"</strong></td><td>"+(r.note||"")+'</td><td><button class="ghost" onclick="del('+i+')">删除</button></td></tr>').join("")||'<tr><td colspan="4" class="hint">暂无记录，先跑一条再回来打分。</td></tr>';
+  localStorage.setItem("shotskill-runs",JSON.stringify(runs));
+}
+window.del=i=>{runs.splice(i,1);render();};
+$("addRun").onclick=async()=>{
+  if(!$("evalModel").value.trim()){alert("先填模型名称");return;}
+  const scores=DIMS.map((d,i)=>Number($("dim"+i).value)||0);
+  const r=await post("/api/score",{scores});
+  runs.push({model:$("evalModel").value.trim(),note:$("evalNote").value.trim(),scores,total:r.total});
+  render();
+};
+$("clearEval").onclick=()=>{if(confirm("清空全部评测记录？")){runs=[];render();}};
+function dl(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/markdown;charset=utf-8"}));a.download=name;a.click();}
+$("dlPack").onclick=()=>dl("提示词包.md","# ShotSkill 提示词包\n\n## 需求拆解与分镜\n\n"+$("brief").textContent+"\n\n## 提示词\n\n"+$("prompts").textContent+"\n\n## 选型与验收\n\n"+$("qc").textContent+"\n");
+$("dlSkill").onclick=()=>dl("SKILL.md","# 产品广告图生视频 Skill\n\n完整文档见项目仓库 SKILL.md。\n\n## 本次示例\n\n"+$("brief").textContent+"\n");
+$("dlEval").onclick=()=>{
+  if(!runs.length){alert("还没有评测记录");return;}
+  const head="| 模型 | "+DIMS.map(d=>d[0]).join(" | ")+" | 总分 | 备注 |\n|---|"+DIMS.map(()=>"---").join("|")+"|---|---|\n";
+  dl("模型评测报告.md","# 多模型对照评测报告\n\n同一首帧、同一简报，只变模型。满分 100。\n\n"+head+runs.map(r=>"| "+r.model+" | "+r.scores.join(" | ")+" | "+r.total+" | "+(r.note||"")+" |").join("\n")+"\n\n## 选型结论\n（根据总分与单项短板填写）\n");
+};
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>navigator.clipboard.writeText($(b.dataset.c).textContent));
+async function diag(){const r=await post("/api/diagnose",{symptom:$("symptom").value});$("diag").textContent=r.text;}
+$("symptom").onchange=diag;
+gen();render();diag();
+</script></body></html>
