@@ -19,10 +19,16 @@ pre{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);b
 .hint{color:var(--muted);font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
 th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}th{color:var(--muted)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tab{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--text);width:100%;margin:0;font-weight:600}
+.tab small{display:block;color:var(--muted);font-weight:400;margin-top:4px;line-height:1.5}
+.tab.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.tab .badge{color:#171410;background:var(--accent);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:8px;vertical-align:2px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--panel2);font-size:13.5px}.card .badge{color:#171410;background:var(--accent);border-radius:999px;padding:1px 10px;font-size:11px;font-weight:700;margin-left:8px}.card ul{margin:4px 0 8px 18px}.warn{border:1px solid #b7791f;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;background:rgba(183,121,31,.12)}.rec{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;background:rgba(216,185,138,.08)}
 </style></head><body>
 <header><div class="kicker">SHOTSKILL · AI VIDEO SKILL WORKBENCH</div>
 <h1>一句话需求，拆成可执行的视频 Skill</h1>
-<p>输入产品与卖点，产出需求拆解、分镜、首帧与逐镜头提示词、模型选型与验收清单；用评测台记录多模型对照结果，导出提示词包与 SKILL.md。</p></header>
+<p>输入产品与卖点，同步产出双方案脚本分镜（A 稳妥交付版 / B 创意冲击版）供选择，附对比表与推荐结论、智能模型建议（首选+备选、优缺点与规避）、同步测试计划、首帧与逐镜头提示词；导出按所选方案。</p></header>
 <main>
 <section class="panel"><h2><span>01</span>输入需求</h2>
 <label>产品名称</label><input id="product" value="SANTAL 33 木质香水">
@@ -37,16 +43,28 @@ th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}th{col
 <button id="gen">生成 Skill 方案</button>
 <p class="hint" style="margin-top:10px">本工具负责提示词工程与工作流，不假装生成视频。真实生成走 api_adapter.py 或把提示词包带到即梦执行。</p></section>
 <div class="out">
-<section class="panel"><div class="head"><h2><span>02</span>需求拆解 + 分镜表</h2><button class="ghost" data-c="brief">复制</button></div><pre id="brief">生成中…</pre></section>
-<section class="panel"><div class="head"><h2><span>03</span>首帧 + 逐镜头提示词包</h2><button class="ghost" data-c="prompts">复制</button></div><pre id="prompts">-</pre>
+<section class="panel"><div class="head"><h2><span>02</span>需求拆解 + 双方案分镜</h2><button class="ghost" data-c="brief">复制</button></div>
+<div class="rec" id="rec">生成中…</div>
+<div class="tabs" id="tabs"></div>
+<pre id="brief">生成中…</pre>
+<table id="comp"><thead><tr><th>对比维度</th><th>方案 A · 稳妥交付版</th><th>方案 B · 创意冲击版</th></tr></thead><tbody></tbody></table></section>
+<section class="panel"><div class="head"><h2><span>03</span>所选方案 · 首帧 + 逐镜头提示词包</h2><button class="ghost" data-c="prompts">复制</button></div><pre id="prompts">-</pre>
 <div class="actions"><button class="ghost" id="dlPack">下载提示词包 .md</button><button class="ghost" id="dlSkill">下载 SKILL.md</button></div></section>
-<section class="panel"><div class="head"><h2><span>04</span>模型选型 + 验收清单</h2><button class="ghost" data-c="qc">复制</button></div><pre id="qc">-</pre></section>
-<section class="panel"><h2><span>05</span>多模型对照评测台</h2>
-<p class="hint">同一首帧、同一简报，只变模型。每项 0-10 分，权重自动算总分（满分 100），记录存浏览器本地。</p>
-<div class="row"><div><label>模型 / 工具</label><input id="evalModel" placeholder="如：即梦 Seedance"></div>
-<div><label>备注（成本 / 耗时 / 成功率）</label><input id="evalNote" placeholder="如：1 次成功，约 3 分钟"></div></div>
+<section class="panel"><div class="head"><h2><span>04</span>智能模型建议 + 验收清单</h2><button class="ghost" data-c="qc">复制</button></div>
+<div class="warn" id="modelDiff" style="display:none"></div><div class="card" id="modelCard">生成后显示首选模型、优缺点、备选对比与规避方法。</div><pre id="qc">-</pre></section>
+<section class="panel"><h2><span>05</span>同步测试计划 + 多模型对照评测台</h2>
+<div class="card" id="testPlan">生成方案后，这里同步给出所选方案 + 推荐模型的测试计划（对照法、必测项、否决项、通过线）。</div>
+<p class="hint">同一案例、同一首帧、同一简报，只变模型，多条记录自动并排对比。每项 0-10 分，权重算总分（满分 100）；自动算每条可交付总成本并生成选型结论。预置豆包耳机/香水两条 78 分实测记录，记录存浏览器本地。</p>
+<div class="row"><div><label>案例名称（同案例多模型对比）</label><input id="evalCase" value="降噪耳机广告"></div>
+<div><label>模型 / 工具</label><input id="evalModel" placeholder="如：即梦 Seedance"></div></div>
+<div class="row"><div><label>单条生成成本（元）</label><input id="evalUnit" type="number" min="0" step="0.1" placeholder="如：2"></div>
+<div><label>一次成功率（%）</label><input id="evalRate" type="number" min="1" max="100" placeholder="如：50"></div></div>
+<div class="row"><div><label>后期修复（分钟）</label><input id="evalPost" type="number" min="0" placeholder="如：30"></div>
+<div><label>后期时薪（元/小时，可选）</label><input id="evalHourly" type="number" min="0" placeholder="如：100"></div></div>
+<label>备注（耗时 / 失败原因）</label><input id="evalNote" placeholder="如：1 次成功，约 3 分钟">
 <div id="dims" class="row"></div><button id="addRun">记录本次评测</button>
-<table><thead><tr><th>模型</th><th>总分</th><th>备注</th><th></th></tr></thead><tbody id="runs"></tbody></table>
+<div id="grouped"></div>
+<table><thead><tr><th>案例</th><th>模型</th><th>总分</th><th>可交付总成本</th><th>自动选型结论</th><th></th></tr></thead><tbody id="runs"></tbody></table>
 <div class="actions"><button class="ghost" id="dlEval">导出评测报告 .md</button><button class="ghost" id="clearEval">清空</button></div></section>
 <section class="panel"><h2><span>06</span>生成问题诊断</h2>
 <label>症状</label><select id="symptom">
@@ -60,6 +78,51 @@ const $=id=>document.getElementById(id);
 const DIMS=[["首帧锁定",20],["人物/产品一致性",15],["动作自然度",15],["运镜执行",10],["文字稳定性",10],["声音表现",10],["速度与成本",10],["一次成功率",10]];
 $("dims").innerHTML=DIMS.map((d,i)=>'<div><label>'+d[0]+'（权重 '+d[1]+'）</label><input type="number" id="dim'+i+'" min="0" max="10" step="0.5" value="8"></div>').join("");
 async function post(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
+let cur=null,sel="A";
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function showPlan(){
+  if(!cur||!cur.plans)return;
+  const p=cur.plans.find(x=>x.id===sel)||cur.plans[0];
+  $("brief").textContent=p.brief;$("prompts").textContent=p.prompts;
+  document.querySelectorAll(".tab").forEach(el=>el.classList.toggle("on",el.dataset.plan===sel));
+}
+
+function renderAdvice(){
+  if(!cur||!cur.model_advice_by_plan)return;
+  const a=cur.model_advice_by_plan[sel],t=cur.test_plan_by_plan[sel],m=a.primary;
+  $("modelCard").innerHTML="<strong>方案 "+sel+" 首选："+esc(m.name)+"</strong><span class='badge'>首选 · "+esc(m.label)+"</span>"
+    +"<p style='margin:8px 0'>"+esc(a.reason)+"</p>"
+    +"<strong>优点</strong><ul>"+m.pros.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>"
+    +"<strong>缺点</strong><ul>"+m.cons.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>"
+    +"<p>适合："+esc(m.fit)+"｜不适合："+esc(m.unfit)+"</p>"
+    +"<p>缺点规避："+esc(a.mitigation)+"</p><p>"+esc(a.cost_advice)+"</p>"
+    +"<table><thead><tr><th>备选模型</th><th>标注</th><th>优点</th><th>缺点</th><th>适合</th></tr></thead><tbody>"
+    +a.alternatives.map(x=>"<tr><td>"+esc(x.name)+"</td><td>"+esc(x.label)+"</td><td>"+esc(x.pros[0])+"</td><td>"+esc(x.cons[0])+"</td><td>"+esc(x.fit)+"</td></tr>").join("")
+    +"</tbody></table>";
+  $("testPlan").innerHTML="<strong>同步测试计划 · 方案 "+sel+" + "+esc(t.model)+"</strong>"
+    +"<p style='margin:8px 0'>"+esc(t.method)+"</p><strong>必测项</strong><ul>"
+    +t.must_test.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>"
+    +"<p>否决项："+esc(t.veto.join("；"))+"</p><p>"+esc(t.pass_line.text)+"</p>"
+    +"<p>"+esc(t.failure_layers)+"</p><p>"+esc(t.cost_formula)+"</p><p class='hint'>"+esc(t.record_fields)+"</p>";
+  updateDiff();
+}
+function updateDiff(){
+  if(!cur||!cur.model_advice_by_plan)return;
+  const a=cur.model_advice_by_plan[sel],key=$("model").value;
+  const d=(a.diffs&&a.diffs[key])||"";
+  const show=key!==a.primary.key;
+  $("modelDiff").style.display=show?"block":"none";
+  if(show)$("modelDiff").textContent="⚠ 与智能推荐的差异："+d;
+}
+$("model").onchange=updateDiff;
+function renderPlans(r){
+  cur=r;sel=(r.recommendation&&r.recommendation.plan)||"A";
+  $("rec").textContent="推荐结论："+((r.recommendation&&r.recommendation.text)||"");
+  $("tabs").innerHTML=r.plans.map(p=>'<button class="tab" data-plan="'+p.id+'">'+esc(p.name)+(r.recommendation&&r.recommendation.plan===p.id?'<span class="badge">默认推荐</span>':"")+"<small>"+esc(p.tagline)+"</small></button>").join("");
+  document.querySelectorAll(".tab").forEach(el=>el.onclick=()=>{sel=el.dataset.plan;showPlan();renderAdvice();});
+  document.querySelector("#comp tbody").innerHTML=(r.comparison||[]).map(c=>"<tr><td><strong>"+esc(c.dim)+"</strong></td><td>"+esc(c.A)+"</td><td>"+esc(c.B)+"</td></tr>").join("");
+  showPlan();renderAdvice();
+}
 async function gen(){
   const btn=$("gen");btn.disabled=true;btn.textContent="生成中…";
   $("brief").textContent="生成中…";$("prompts").textContent="生成中…";$("qc").textContent="生成中…";
@@ -67,7 +130,8 @@ async function gen(){
     const d={};["product","category","selling","audience","style","model","ratio","locks"].forEach(k=>d[k]=$(k).value);
     d.duration=Number($("duration").value);
     const r=await post("/api/generate",d);
-    $("brief").textContent=r.brief;$("prompts").textContent=r.prompts;$("qc").textContent=r.qc;
+    $("qc").textContent=r.qc;
+    if(r.plans&&r.plans.length){renderPlans(r);}else{$("brief").textContent=r.brief;$("prompts").textContent=r.prompts;}
     btn.textContent="已生成 ✓ 再改再点";
     document.querySelector(".out").scrollIntoView({behavior:"smooth",block:"start"});
   }catch(e){
@@ -77,26 +141,45 @@ async function gen(){
 }
 $("gen").onclick=gen;
 let runs=JSON.parse(localStorage.getItem("shotskill-runs")||"[]");
+const PRESETS=[
+ {id:"preset-doubao-headphone",caseName:"降噪耳机广告",model:"豆包（已实测）",scores:[7,8,8,8,5,8,9,10],total:78,note:"1 次成功，约 3 分钟，带同步音效；logo 漂移、带水印",conclusion:"豆包 总分 78：适合快速验证节奏与声音卖点；不适合 logo 精确交付；短板是文字/logo 稳定性，规避：首帧只留大字、后期修原字或换模型对照。"},
+ {id:"preset-doubao-perfume",caseName:"SANTAL 33 香水广告",model:"豆包（已实测）",scores:[8,8,8,6,4,8,10,10],total:78,note:"10 秒带同步音效；瓶身文字乱码缺字母、带水印",conclusion:"豆包 总分 78：适合快速验证分镜与音效；不适合品牌文字精确交付（文字项 4/10 一票否决）；短板是文字稳定性，规避：减小运动、后期修原字或换锁定强的模型实测。"}];
+PRESETS.forEach(pr=>{if(!runs.some(r=>r.id===pr.id))runs.push(pr);});
+function fmtCost(r){return r.deliverable_cost!=null?("¥"+r.deliverable_cost+(r.post_minutes?"（含后期 "+r.post_minutes+" 分钟）":"")):(r.post_minutes?("未填成本/成功率，后期 "+r.post_minutes+" 分钟"):"未填成本");}
 function render(){
-  $("runs").innerHTML=runs.map((r,i)=>"<tr><td>"+r.model+"</td><td><strong>"+r.total+"</strong></td><td>"+(r.note||"")+'</td><td><button class="ghost" onclick="del('+i+')">删除</button></td></tr>').join("")||'<tr><td colspan="4" class="hint">暂无记录，先跑一条再回来打分。</td></tr>';
+  $("runs").innerHTML=runs.map((r,i)=>"<tr><td>"+esc(r.caseName||"未命名案例")+"</td><td>"+esc(r.model)+"</td><td><strong>"+r.total+"</strong></td><td>"+esc(fmtCost(r))+"</td><td>"+esc(r.conclusion||r.note||"")+'</td><td><button class="ghost" onclick="del('+i+')">删除</button></td></tr>').join("")||'<tr><td colspan="6" class="hint">暂无记录，先跑一条再回来打分。</td></tr>';
+  const cases={};runs.forEach(r=>{(cases[r.caseName||"未命名案例"]=cases[r.caseName||"未命名案例"]||[]).push(r);});
+  $("grouped").innerHTML=Object.keys(cases).map(cn=>{
+    const rs=cases[cn];
+    return "<p style='margin-top:12px'><strong>同案例对比："+esc(cn)+"</strong>（"+rs.length+" 个模型）</p>"
+      +"<table><thead><tr><th>维度</th>"+rs.map(r=>"<th>"+esc(r.model)+"</th>").join("")+"</tr></thead><tbody>"
+      +DIMS.map((d,i)=>"<tr><td>"+d[0]+"</td>"+rs.map(r=>"<td>"+(r.scores?r.scores[i]:"-")+"</td>").join("")+"</tr>").join("")
+      +"<tr><td><strong>总分</strong></td>"+rs.map(r=>"<td><strong>"+r.total+"</strong></td>").join("")+"</tr>"
+      +"<tr><td>可交付总成本</td>"+rs.map(r=>"<td>"+esc(fmtCost(r))+"</td>").join("")+"</tr>"
+      +"</tbody></table>";}).join("");
   localStorage.setItem("shotskill-runs",JSON.stringify(runs));
 }
 window.del=i=>{runs.splice(i,1);render();};
 $("addRun").onclick=async()=>{
   if(!$("evalModel").value.trim()){alert("先填模型名称");return;}
   const scores=DIMS.map((d,i)=>Number($("dim"+i).value)||0);
-  const r=await post("/api/score",{scores});
-  runs.push({model:$("evalModel").value.trim(),note:$("evalNote").value.trim(),scores,total:r.total});
+  const body={scores,model:$("evalModel").value.trim(),
+    unit_cost:Number($("evalUnit").value)||0,success_rate:Number($("evalRate").value)||0,
+    post_minutes:Number($("evalPost").value)||0,hourly_rate:Number($("evalHourly").value)||0};
+  const r=await post("/api/evaluate",body);
+  runs.push({caseName:$("evalCase").value.trim()||"未命名案例",model:body.model,
+    note:$("evalNote").value.trim(),scores,total:r.total,
+    deliverable_cost:r.deliverable_cost,post_minutes:r.post_minutes,conclusion:r.conclusion});
   render();
 };
 $("clearEval").onclick=()=>{if(confirm("清空全部评测记录？")){runs=[];render();}};
 function dl(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/markdown;charset=utf-8"}));a.download=name;a.click();}
-$("dlPack").onclick=()=>dl("提示词包.md","# ShotSkill 提示词包\n\n## 需求拆解与分镜\n\n"+$("brief").textContent+"\n\n## 提示词\n\n"+$("prompts").textContent+"\n\n## 选型与验收\n\n"+$("qc").textContent+"\n");
-$("dlSkill").onclick=()=>dl("SKILL.md","# 产品广告图生视频 Skill\n\n完整文档见项目仓库 SKILL.md。\n\n## 本次示例\n\n"+$("brief").textContent+"\n");
+$("dlPack").onclick=()=>{const p=cur&&cur.plans?cur.plans.find(x=>x.id===sel):null;dl("提示词包.md","# ShotSkill 提示词包"+(p?"（所选："+p.name+"）":"")+"\n\n## 需求拆解与分镜\n\n"+$("brief").textContent+"\n\n## 提示词\n\n"+$("prompts").textContent+"\n\n## 双方案对比、智能模型建议、测试计划与验收\n\n"+$("qc").textContent+"\n");};
+$("dlSkill").onclick=()=>{const p=cur&&cur.plans?cur.plans.find(x=>x.id===sel):null;dl("SKILL.md","# 产品广告图生视频 Skill\n\n完整文档见项目仓库 SKILL.md。\n\n## 本次示例"+(p?"（所选："+p.name+"）":"")+"\n\n"+$("brief").textContent+"\n\n"+$("prompts").textContent+"\n");};
 $("dlEval").onclick=()=>{
   if(!runs.length){alert("还没有评测记录");return;}
-  const head="| 模型 | "+DIMS.map(d=>d[0]).join(" | ")+" | 总分 | 备注 |\n|---|"+DIMS.map(()=>"---").join("|")+"|---|---|\n";
-  dl("模型评测报告.md","# 多模型对照评测报告\n\n同一首帧、同一简报，只变模型。满分 100。\n\n"+head+runs.map(r=>"| "+r.model+" | "+r.scores.join(" | ")+" | "+r.total+" | "+(r.note||"")+" |").join("\n")+"\n\n## 选型结论\n（根据总分与单项短板填写）\n");
+  const head="| 案例 | 模型 | "+DIMS.map(d=>d[0]).join(" | ")+" | 总分 | 可交付总成本 | 备注 |\n|---|---|"+DIMS.map(()=>"---").join("|")+"|---|---|---|\n";
+  dl("模型评测报告.md","# 多模型对照评测报告\n\n同一案例、同一首帧、同一简报，只变模型。满分 100。通过线：总分 ≥75 且单项下限全过、无否决项（文字触底一票否决）。\n每条可交付总成本 = 单条成本 ÷ 一次成功率 + 后期分钟/60 × 时薪。\n\n"+head+runs.map(r=>"| "+(r.caseName||"")+" | "+r.model+" | "+(r.scores||[]).join(" | ")+" | "+r.total+" | "+fmtCost(r)+" | "+(r.note||"")+" |").join("\n")+"\n\n## 自动选型结论\n"+runs.map(r=>"- "+(r.conclusion||r.model+" 总分 "+r.total)).join("\n")+"\n");
 };
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>navigator.clipboard.writeText($(b.dataset.c).textContent));
 async function diag(){const r=await post("/api/diagnose",{symptom:$("symptom").value});$("diag").textContent=r.text;}
